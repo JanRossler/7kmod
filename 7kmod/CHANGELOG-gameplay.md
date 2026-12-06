@@ -57,6 +57,14 @@ estilo de juego. Esta rama incluye todo lo de la rama `7kmod`, documentado en
   desactivados. Ahora una sola rutina activa los enlaces a pueblos propios,
   independientes y enemigos (en guerra) y desactiva los demás, y un fuerte que cambia
   de dueño actualiza sus enlaces al día siguiente.
+- **Las unidades ya no se detienen a mitad de camino cuando muchas se mueven.** Todas
+  las búsquedas de camino de un mismo cuadro comparten un presupuesto de nodos. Cuando
+  quedaba poco, la búsqueda se quedaba sin nodos y la unidad iba al punto más cercano
+  a su destino, a menudo justo frente a un río o una fila de edificios, y ese punto
+  pasaba a ser su nuevo destino. Ahora una búsqueda cortada por el presupuesto
+  compartido se repite en un cuadro posterior, y una unidad que solo obtiene parte del
+  camino conserva su destino real y sigue buscando desde donde termina el camino. Las
+  unidades con puntos de ruta ya no los pierden cuando una búsqueda se pospone.
 
 ---
 

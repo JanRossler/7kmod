@@ -510,7 +510,18 @@ void Unit::move_to(int destX, int destY, int preserveAction, short searchMode, s
 	action_mode = ACTION_MOVE;
 	action_para = 0;
 	
-	if(!enoughNode || (searchMode==SEARCH_MODE_REUSE && seek_path_reuse.get_reuse_path_status()==REUSE_PATH_INCOMPLETE_SEARCH))
+	//----------------------------------------------------------------//
+	// 7kmod: if the search ran out of nodes, the path only leads to the
+	// node closest to the destination.  Keep the real destination so
+	// reactivate_idle_action() searches on from there when the unit
+	// arrives, instead of taking the partial end as the destination.
+	// It gives up when a search makes no more progress.
+	//----------------------------------------------------------------//
+	int partialPath = (searchMode!=SEARCH_MODE_REUSE || numOfPath==1) &&
+							seek_path.path_status==PATH_NODE_USED_UP &&
+							(move_to_x_loc!=destXLoc || move_to_y_loc!=destYLoc);
+
+	if(!enoughNode || partialPath || (searchMode==SEARCH_MODE_REUSE && seek_path_reuse.get_reuse_path_status()==REUSE_PATH_INCOMPLETE_SEARCH))
 	{
 		action_x_loc = action_x_loc2 = destXLoc;
 		action_y_loc = action_y_loc2 = destYLoc;
@@ -632,7 +643,7 @@ int Unit::search(int destXLoc, int destYLoc, int preserveAction, short searchMod
 	else
 		result = searching(destXLoc, destYLoc, preserveAction, searchMode, miscNo, numOfPath, reuseMode, pathReuseStatus);
 	
-	if(way_point_count && !result_node_array) // can move no more
+	if(result && way_point_count && !result_node_array) // can move no more (7kmod: not when the search was only postponed)
 		reset_way_point_array();
 
 	if(!result)
@@ -788,6 +799,26 @@ int Unit::searching(int destXLoc, int destYLoc, int preserveAction, short search
 
 						result_node_array = seek_path.get_result(result_node_count, result_path_dist);
 						seek_path.set_sub_mode(); // reset sub_mode searching
+
+						//------------------------------------------------------------------//
+						// 7kmod: the search ran out of nodes because other searches this
+						// frame used up the shared budget, not because of its own limit.
+						// The closest node it returns ignores obstacles it never reached,
+						// so discard it and search again later, as when there are not
+						// enough nodes to start.  With a large budget the partial path is
+						// kept and move_to() continues from its end.
+						//------------------------------------------------------------------//
+						int searchLimit = unit_search_tries ? unit_search_tries : seek_path.max_node;
+						if(seekResult==PATH_NODE_USED_UP && totalAvailableNode<searchLimit &&
+							totalAvailableNode<VALID_BACKGROUND_SEARCH_NODE)
+						{
+							reset_path();
+							move_to_x_loc = startXLocLoc;
+							move_to_y_loc = startYLocLoc;
+							seek_path.set_status(PATH_WAIT); // not unreachable, only postponed
+							abort_searching(0);
+							return 0;
+						}
 					}
 					else	// use path_reuse
 					{
