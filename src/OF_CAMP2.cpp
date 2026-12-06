@@ -1111,21 +1111,25 @@ void FirmCamp::ai_update_link_status()
 {
 	Nation* ownNation = nation_array[nation_recno];
 
-	//------ always enable links to all towns -----//
+	//------------------------------------------------------------------//
+	// 7kmod: enable links to own towns, independent towns and towns of
+	// nations we are at war with; disable links to other nations' towns.
+	// The original skipped hostile towns here (the opposite of what its
+	// comment said) and relied on think_change_town_link() to enable
+	// them, which only runs every 30 days and not while the camp is
+	// capturing, so camps (converted ones in particular) were often
+	// left with their links to enemy towns disabled.
+	//------------------------------------------------------------------//
 
 	for( int i=0 ; i<linked_town_count ; i++ )
 	{
 		Town* townPtr = town_array[linked_town_array[i]];
 
-		//---- don't try to capture other nation's towns unless the AI is at war or tense with the nation ----//
+		int enableFlag = townPtr->nation_recno==0 ||
+							  townPtr->nation_recno==nation_recno ||
+							  ownNation->get_relation_status(townPtr->nation_recno) == NATION_HOSTILE;
 
-		if( townPtr->nation_recno &&
-			 ownNation->get_relation_status(townPtr->nation_recno) <= NATION_TENSE )		// hostile or tense 
-		{	
-			continue;
-		}
-
-		toggle_town_link( i+1, 1, COMMAND_AI );
+		toggle_town_link( i+1, enableFlag, COMMAND_AI );
 
 		//------------------------------------------------------------------//
 		// Here we only update this camp's link to the town. 
@@ -1343,24 +1347,9 @@ int FirmCamp::think_attack_nearby_enemy()
 //
 void FirmCamp::think_change_town_link()
 {
-	Nation* ownNation = nation_array[nation_recno];
+	//--- 7kmod: ai_update_link_status() now makes the same decision for all linked towns ---//
 
-	for( int i=linked_town_count-1 ; i>=0 ; i-- )
-	{
-		Town* townPtr = town_array[ linked_town_array[i] ];
-
-		//--- only change links to foreign towns, links to own towns are always on ---//
-
-		if( townPtr->nation_recno == nation_recno )
-			continue;
-
-		//---- only enable links to non-friendly towns ----//
-
-		int enableFlag = townPtr->nation_recno==0 || 
-							  ownNation->get_relation(townPtr->nation_recno)->status == NATION_HOSTILE;
-
-		toggle_town_link( i+1, enableFlag, COMMAND_AI );
-	}
+	ai_update_link_status();
 }
 //--------- End of function FirmCamp::think_change_town_link -------//
 

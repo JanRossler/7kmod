@@ -37,6 +37,14 @@ estilo de juego. Esta rama incluye todo lo de la rama `7kmod`, documentado en
   de la IA al empezar) no capturaba nada hasta que su pueblo creciera lo suficiente
   para dividirse. Ahora el conteo se actualiza en el momento, así que los reinos de la
   IA empiezan a capturar pueblos independientes antes.
+- **Los fuertes de la IA siempre se enlazan a los pueblos enemigos.** Dos rutinas de la
+  IA decidían los enlaces de un fuerte con los pueblos y no coincidían: una nunca
+  activaba los enlaces a pueblos de reinos con los que la IA estaba en guerra, la otra
+  sí, pero solo una vez al mes y no mientras el fuerte estaba capturando. Los fuertes,
+  sobre todo los convertidos, a menudo quedaban con los enlaces a pueblos enemigos
+  desactivados. Ahora una sola rutina activa los enlaces a pueblos propios,
+  independientes y enemigos (en guerra) y desactiva los demás, y un fuerte que cambia
+  de dueño actualiza sus enlaces al día siguiente.
 
 ---
 

@@ -36,6 +36,13 @@ the game plays. This branch includes everything in the `7kmod` branch, documente
   town (a newly emerged one, or any AI kingdom at the start) didn't capture anything
   until its town grew enough to split. Now the count is refreshed at once, so AI
   kingdoms start capturing independent towns earlier.
+- **AI forts always link to enemy towns.** Two AI routines decided a fort's links to
+  towns and disagreed: one never turned on links to towns of kingdoms the AI was at war
+  with, the other did but only once a month and not while the fort was busy capturing.
+  Forts, converted ones in particular, were often left with their links to enemy towns
+  turned off. Now a single routine turns on links to own, independent and enemy (at war)
+  towns and turns off the rest, and a fort that changes hands updates its links the
+  next day.
 
 ---
 

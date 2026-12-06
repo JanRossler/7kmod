@@ -3619,7 +3619,10 @@ void Firm::change_nation(int newNationRecno)
 	firm_ai = nation_array[nation_recno]->is_ai();
 
 	if(firm_ai)
+	{
 		newNationPtr->add_firm_info(firm_id, firm_recno);
+		ai_link_checked = 0;		// 7kmod: setup_link() above ran with the old firm_ai, so make the new AI owner update its links on the next day
+	}
 
 	//--- if a nation set up a town in a location that the player has explored, contact between the nation and the player is established ---//
 
