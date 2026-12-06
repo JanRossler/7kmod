@@ -478,6 +478,7 @@ void SeekPath::init(int maxNode)
 	closed_node_list.reset_priority_queue();
 
 	reset_total_node_avail();
+	search_postponed = 0;
 }
 //--------- End of function SeekPath::init ---------//
 

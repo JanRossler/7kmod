@@ -213,6 +213,8 @@ void SpriteArray::process()
 		if(!spritePtr)
 			continue;
 
+		seek_path.search_postponed = 0;	// 7kmod: set by Unit::searching() if this sprite's search is postponed
+
 		if(spritePtr->remain_attack_delay)
 			spritePtr->remain_attack_delay--;
 
@@ -334,8 +336,8 @@ void SpriteArray::process()
 		//### begin alex 3/10 ###//
 		//if(!restart_recno && seek_path.total_node_avail<MIN_BACKGROUND_NODE_USED_UP)
 		//	restart_recno = i+1;
-		if(!newRecno && seek_path.total_node_avail<MIN_BACKGROUND_NODE_USED_UP)
-			newRecno = i+1;
+		if(!newRecno && (seek_path.search_postponed || seek_path.total_node_avail<MIN_BACKGROUND_NODE_USED_UP))
+			newRecno = seek_path.search_postponed ? i : i+1;	// 7kmod: a sprite whose search was postponed goes first next frame
 		//#### end alex 3/10 ####//
 
 		if(!is_deleted(i) && spritePtr)

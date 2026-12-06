@@ -82,13 +82,19 @@ enum	{	SEARCH_SUB_MODE_NORMAL=0,
 
 //----------- Define constants -----------//
 
-#define MAX_BACKGROUND_NODE				2400		// the total no. of nodes can be used at a time
+// 7kmod: a single search may use MAX_SEARCH_NODE nodes, enough for every 2x2 node of
+// the largest (200x200) map, so a search always finds the whole path or proves it
+// impossible.  MAX_BACKGROUND_NODE is the budget shared by all searches in a frame
+// (total_node_avail is a short, so it must stay below 32767).  The original used
+// 2400 for both, which cut long searches short and sent units to the closest node.
+#define MAX_SEARCH_NODE					10240		// the max. no. of nodes one search can use
+#define MAX_BACKGROUND_NODE				30000		// the total no. of nodes can be used at a time
 #define VALID_BACKGROUND_SEARCH_NODE	1600		// the search is considered unsuccessful if the node used > this value
 #define MIN_BACKGROUND_NODE_USED_UP		400		// don't do any new search if the current available nodes is < this value
 
 #define MAX_CHILD_NODE    8		// one for each direction
 //#define MAX_STACK_NUM  2000		// maximum no. of stack entity in stack_aray, which is shared by all SeekPath objects. It is calculated based on: MAX possiblity: 500(MAX node) x 8(MAX child node) = 4000. Practical no. possiblities=2000. Memory occupied: 2000*4 = 8K
-#define MAX_STACK_NUM  MAX_BACKGROUND_NODE	// maximum no. of stack entity in stack_aray, which is shared by all SeekPath objects. It is calculated based on: MAX possiblity: 500(MAX node) x 8(MAX child node) = 4000. Practical no. possiblities=2000. Memory occupied: 2000*4 = 8K
+#define MAX_STACK_NUM  MAX_SEARCH_NODE	// maximum no. of stack entity in stack_aray, which is shared by all SeekPath objects. It is calculated based on: MAX possiblity: 500(MAX node) x 8(MAX child node) = 4000. Practical no. possiblities=2000. Memory occupied: 2000*4 = 8K
 
 //---------- Define class Node -----------//
 
@@ -148,7 +154,7 @@ struct Stack
 
 struct NodePriorityQueue
 {
-	#define MAX_ARRAY_SIZE	MAX_BACKGROUND_NODE+1
+	#define MAX_ARRAY_SIZE	MAX_SEARCH_NODE+1
 	public:
 		unsigned int	size;
 		Node	*elements[MAX_ARRAY_SIZE];
@@ -188,6 +194,8 @@ public:
 
 	short	total_node_avail;
 	void	reset_total_node_avail();
+
+	char	search_postponed;	// 7kmod: set when a search cut short by total_node_avail was discarded, so SpriteArray::process() lets that unit search first next frame
 
 private:
 	ResultNode* max_size_result_node_ptr;	// point to the temprory result node list

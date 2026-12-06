@@ -803,19 +803,20 @@ int Unit::searching(int destXLoc, int destYLoc, int preserveAction, short search
 						//------------------------------------------------------------------//
 						// 7kmod: the search ran out of nodes because other searches this
 						// frame used up the shared budget, not because of its own limit.
-						// The closest node it returns ignores obstacles it never reached,
-						// so discard it and search again later, as when there are not
-						// enough nodes to start.  With a large budget the partial path is
-						// kept and move_to() continues from its end.
+						// The closest node it returns ignores obstacles it never reached
+						// and often leads into a dead end, so discard it and search again
+						// next frame, as when there are not enough nodes to start.  The
+						// unit then searches first (see SpriteArray::process()), with
+						// enough nodes for the whole map.
 						//------------------------------------------------------------------//
 						int searchLimit = unit_search_tries ? unit_search_tries : seek_path.max_node;
-						if(seekResult==PATH_NODE_USED_UP && totalAvailableNode<searchLimit &&
-							totalAvailableNode<VALID_BACKGROUND_SEARCH_NODE)
+						if(seekResult==PATH_NODE_USED_UP && totalAvailableNode<searchLimit)
 						{
 							reset_path();
 							move_to_x_loc = startXLocLoc;
 							move_to_y_loc = startYLocLoc;
 							seek_path.set_status(PATH_WAIT); // not unreachable, only postponed
+							seek_path.search_postponed = 1;
 							abort_searching(0);
 							return 0;
 						}

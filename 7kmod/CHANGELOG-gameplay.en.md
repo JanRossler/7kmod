@@ -54,13 +54,19 @@ the game plays. This branch includes everything in the `7kmod` branch, documente
   turned off. Now a single routine turns on links to own, independent and enemy (at war)
   towns and turns off the rest, and a fort that changes hands updates its links the
   next day.
-- **Units no longer stop halfway when many units are moving.** All path searches in a
-  frame share one node budget. When little was left, a search ran out of nodes and the
-  unit was sent to the point closest to its destination, often right in front of a
-  river or a row of buildings, and that point was taken as its new destination. Now a
-  search cut short by the shared budget is retried in a later frame, and a unit that
-  only gets a partial path keeps its real destination and searches on from where the
+- **Units find the whole path instead of walking into dead ends.** A path search could
+  use at most 2400 nodes, and all searches in a frame shared those same 2400. When they
+  ran out, the unit was sent to the point closest to its destination in a straight line,
+  which ignores the obstacles further on and is often the back of a bay or a bend in a
+  river, on the wrong side; that point was then taken as its new destination. Now one
+  search may use enough nodes for the whole map (10240), so it always finds the full
+  path or knows there is none, and searches in a frame share 30000. A search cut short
+  because other searches used the frame's nodes is retried in the next frame, where
+  that unit searches first. A unit that still only gets part of the path (the AI limits
+  some searches on purpose) keeps its real destination and searches on from where the
   path ends. Units with waypoints no longer lose them when a search is postponed.
+  Saves from earlier versions load normally; a unit already sent to such a point before
+  the save stops there until it gets a new order.
 
 ---
 

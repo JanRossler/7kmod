@@ -434,8 +434,8 @@ int Sys::init_objects()
 			image_menu_plus.init(DIR_RES"I_MENU2.RES",0,0);       // 0-don't read into the buffer, don't use common buffer
 		#endif
 
-   seek_path.init(MAX_BACKGROUND_NODE);
-   seek_path_reuse.init(MAX_BACKGROUND_NODE);
+   seek_path.init(MAX_SEARCH_NODE);		// 7kmod: per-search node limit, see OSPATH.h
+   seek_path_reuse.init(MAX_SEARCH_NODE);
    group_select.init();
 
    //------------ init flame ------------//
