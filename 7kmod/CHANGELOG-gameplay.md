@@ -29,6 +29,15 @@ estilo de juego. Esta rama incluye todo lo de la rama `7kmod`, documentado en
   el lugar de un reino de la IA destruido. Todos los jugadores de una partida
   multijugador deben tener el mismo valor.
 
+### Corregido
+- **Los reinos nuevos ya no se quedan quietos.** La IA solo captura pueblos
+  independientes en una región donde tiene un pueblo base, pero ese conteo solo se
+  actualizaba cuando el reino ganaba o perdía un pueblo, no cuando su pueblo pasaba a
+  ser pueblo base. Un reino con un solo pueblo (uno recién surgido, o cualquier reino
+  de la IA al empezar) no capturaba nada hasta que su pueblo creciera lo suficiente
+  para dividirse. Ahora el conteo se actualiza en el momento, así que los reinos de la
+  IA empiezan a capturar pueblos independientes antes.
+
 ---
 
 ## [0.4.0] - 2026-11-20

@@ -1713,6 +1713,14 @@ void Town::update_base_town_status()
 		ownNation->ai_base_town_count++;
 
 	is_base_town = newBaseTownStatus;
+
+	//--- 7kmod-gameplay: refresh the per-region base town counts used by has_base_town_in_region() ---//
+	//
+	// Originally they were only recounted when the nation gained or lost
+	// a town, so a nation with a single town (e.g. a newly emerged kingdom)
+	// never captured independent towns until its town split.
+
+	ownNation->update_ai_region();
 }
 //-------- End of function Town::update_base_town_status --------//
 

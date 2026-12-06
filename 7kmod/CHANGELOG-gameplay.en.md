@@ -29,6 +29,14 @@ the game plays. This branch includes everything in the `7kmod` branch, documente
   between new kingdoms, so it sets how fast the place of a destroyed AI kingdom is filled
   again. All players of a multiplayer game must have the same value.
 
+### Fixed
+- **New kingdoms no longer stay passive.** The AI only captures independent towns in a
+  region where it has a base town, but that count was only refreshed when the kingdom
+  gained or lost a town, not when its town became a base town. A kingdom with a single
+  town (a newly emerged one, or any AI kingdom at the start) didn't capture anything
+  until its town grew enough to split. Now the count is refreshed at once, so AI
+  kingdoms start capturing independent towns earlier.
+
 ---
 
 ## [0.4.0] - 2026-11-20
