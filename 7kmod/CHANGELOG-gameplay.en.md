@@ -29,6 +29,17 @@ the game plays. This branch includes everything in the `7kmod` branch, documente
   between new kingdoms, so it sets how fast the place of a destroyed AI kingdom is filled
   again. All players of a multiplayer game must have the same value.
 
+### Changed
+- **The AI invokes Fryhtans more often.** Before, it only invoked them while its Greater
+  Being was on the map, and the Being spends its points quickly, so there was about one
+  Fryhtan per Greater Being. Now each Seat checks every 30 days (before, 90) while its
+  Being is on the map, keeping 100 points after paying, as before. While the Seat is
+  charging for its Being it can also invoke them, keeping 200 points after paying and
+  checking less often (every so many days that the Seat prays at least twice the
+  Fryhtan's cost, from 30 to 365 days), so it still gets to the 400 points of the Being.
+  The other conditions stay the same: at war, food not in deficit and at most 20
+  Fryhtans per kingdom (`FirmBase::think_invoke_fryhtan`).
+
 ### Fixed
 - **New kingdoms no longer stay passive.** The AI only captures independent towns in a
   region where it has a base town, but that count was only refreshed when the kingdom

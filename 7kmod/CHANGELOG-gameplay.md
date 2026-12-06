@@ -29,6 +29,18 @@ estilo de juego. Esta rama incluye todo lo de la rama `7kmod`, documentado en
   el lugar de un reino de la IA destruido. Todos los jugadores de una partida
   multijugador deben tener el mismo valor.
 
+### Cambiado
+- **La IA invoca Fryhtans más seguido.** Antes solo los invocaba mientras su Greater
+  Being estaba en el mapa, y el Being gasta sus puntos rápido, así que salía más o menos
+  un Fryhtan por Greater Being. Ahora cada Seat lo revisa cada 30 días (antes, 90)
+  mientras su Being está en el mapa, guardando 100 puntos después de pagar, como antes.
+  Mientras el Seat junta puntos para su Being también puede invocarlos, guardando 200
+  puntos después de pagar y revisando menos seguido (cada tantos días como para que el
+  Seat rece al menos el doble del costo del Fryhtan, de 30 a 365 días), así que igual
+  llega a los 400 puntos del Being. Las demás condiciones siguen igual: en guerra,
+  comida sin déficit y como máximo 20 Fryhtans por reino
+  (`FirmBase::think_invoke_fryhtan`).
+
 ### Corregido
 - **Los reinos nuevos ya no se quedan quietos.** La IA solo captura pueblos
   independientes en una región donde tiene un pueblo base, pero ese conteo solo se

@@ -21,6 +21,7 @@
 //Filename    : OF_BASE2.CPP
 //Description : Firm Base - part 2, the AI functions
 
+#include <OCONFIG.h>
 #include <ONATION.h>
 #include <OTOWN.h>
 #include <OF_BASE.h>
@@ -84,18 +85,22 @@ void FirmBase::think_invoke_god()
 // handles them like siege weapons (Unit::think_fryhtan_action()): they go
 // into its Forts and go out with their attacks. The rules:
 //
-// - the Greater Being goes first: only when it is on the map; before that
-//   the pray points are kept for it, as in the original game.
-// - at least AI_FRYHTAN_RESERVE_PRAY_POINTS are left after paying for the
-//   Fryhtan, so the Greater Being stays alive and can use its power.
-// - each Seat thinks about it every AI_FRYHTAN_INTERVAL_DAYS days, so it
-//   invokes at most one in that time.
-// - at most AI_FRYHTAN_MAX_PER_NATION Fryhtans per kingdom.
-// - its food isn't going down (each Fryhtan eats 20 to 50 a year).
-// - it is at war with a kingdom.
+// - it is at war with a kingdom, its food isn't going down (each Fryhtan
+//   eats 20 to 50 a year) and it has less than AI_FRYHTAN_MAX_PER_NATION.
+// - while the Greater Being is on the map: at least
+//   AI_FRYHTAN_RESERVE_PRAY_POINTS are left after paying, so the Being
+//   stays alive and can use its power. The Seat thinks about it every
+//   AI_FRYHTAN_INTERVAL_DAYS days.
+// - while the Seat is charging for the Greater Being (it is invoked at
+//   MAX_PRAY_POINTS): at least AI_FRYHTAN_CHARGING_RESERVE_PRAY_POINTS are
+//   left after paying, and the Seat thinks about it less often, so that
+//   the Fryhtans use at most half of what it prays and it still gets to
+//   its Greater Being (charging_interval_days()).
 //
 enum { AI_FRYHTAN_RESERVE_PRAY_POINTS = 100,
-		 AI_FRYHTAN_INTERVAL_DAYS = 90,
+		 AI_FRYHTAN_CHARGING_RESERVE_PRAY_POINTS = 200,
+		 AI_FRYHTAN_INTERVAL_DAYS = 30,
+		 AI_FRYHTAN_MAX_INTERVAL_DAYS = 365,
 		 AI_FRYHTAN_MAX_PER_NATION = 20 };
 
 static int nation_fryhtan_count(int nationRecno);
@@ -105,19 +110,40 @@ static int nation_fryhtan_count(int nationRecno);
 //
 void FirmBase::think_invoke_fryhtan()
 {
-	if( info.game_date % AI_FRYHTAN_INTERVAL_DAYS != firm_recno % AI_FRYHTAN_INTERVAL_DAYS )
+	if( !can_invoke_fryhtan() )
 		return;
 
-	//---- the Greater Being first, and keep the reserve of pray points ----//
+	//---- with the Greater Being on the map, or charging for it ----//
 
-	if( !god_unit_recno || unit_array.is_deleted(god_unit_recno) )
-		return;
+	int godOnMap = god_unit_recno && !unit_array.is_deleted(god_unit_recno);
+	int intervalDays, reservePoints;
 
-	if( !can_invoke_fryhtan() ||
-		 pray_points - invoke_fryhtan_pray_points() < AI_FRYHTAN_RESERVE_PRAY_POINTS )
+	if( godOnMap )
 	{
-		return;
+		intervalDays  = AI_FRYHTAN_INTERVAL_DAYS;
+		reservePoints = AI_FRYHTAN_RESERVE_PRAY_POINTS;
 	}
+	else
+	{
+		//-- the days the Seat takes to pray twice the cost, so the Fryhtans use at most half of it --//
+
+		float prayPerDay = config.fast_build ? productivity/10 : productivity/100;
+
+		if( prayPerDay <= 0 )
+			return;
+
+		intervalDays = (int) (2 * invoke_fryhtan_pray_points() / prayPerDay);
+		intervalDays = MAX( intervalDays, AI_FRYHTAN_INTERVAL_DAYS );
+		intervalDays = MIN( intervalDays, AI_FRYHTAN_MAX_INTERVAL_DAYS );
+
+		reservePoints = AI_FRYHTAN_CHARGING_RESERVE_PRAY_POINTS;
+	}
+
+	if( info.game_date % intervalDays != firm_recno % intervalDays )
+		return;
+
+	if( pray_points - invoke_fryhtan_pray_points() < reservePoints )
+		return;
 
 	//---- at war, with food, below the maximum ----//
 
